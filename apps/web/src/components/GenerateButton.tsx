@@ -1,4 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 
 type Phase = 'idle' | 'generating' | 'done';
 
@@ -17,48 +19,25 @@ export function GenerateButton({ phase, onClick }: Props) {
   const isDisabled = phase === 'generating';
 
   return (
-    <motion.button
+    <Button
+      size="lg"
       onClick={onClick}
       disabled={isDisabled}
-      whileTap={{ scale: isDisabled ? 1 : 0.97 }}
-      transition={{ duration: 0.08 }}
-      className="relative px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-medium text-sm disabled:opacity-60 hover:bg-indigo-700"
-      style={{ transition: 'background-color 0.15s, opacity 0.15s' }}
+      className="relative min-w-[200px] transition-transform active:scale-[0.97] ease-out duration-150"
     >
       <AnimatePresence mode="wait">
         <motion.span
           key={phase}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.1 }}
-          className="flex items-center gap-2"
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={{ duration: 0.15 }}
+          className="flex items-center gap-2 absolute inset-0 justify-center"
         >
-          {phase === 'generating' && (
-            <svg
-              className="animate-spin h-4 w-4"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v8H4z"
-              />
-            </svg>
-          )}
+          {phase === 'generating' && <Spinner className="size-4" />}
           {LABELS[phase]}
         </motion.span>
       </AnimatePresence>
-    </motion.button>
+    </Button>
   );
 }

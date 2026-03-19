@@ -17,4 +17,8 @@ export const reportRepository = {
   async update(id: string, data: UpdateReportInput): Promise<IReport | null> {
     return Report.findByIdAndUpdate(id, data, { new: true });
   },
+
+  async remove(id: string): Promise<void> {
+    await Report.findByIdAndDelete(id);
+  }
 };

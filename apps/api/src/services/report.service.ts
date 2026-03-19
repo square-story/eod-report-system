@@ -49,4 +49,10 @@ export const reportService = {
     if (!report) throw new Error('Report not found');
     return report;
   },
+
+  async remove(id: string): Promise<void> {
+    const report = await reportRepository.findById(id);
+    if (!report) throw new Error('Report not found');
+    await reportRepository.remove(id);
+  }
 };

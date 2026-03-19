@@ -47,4 +47,14 @@ export const reportController = {
       next(err);
     }
   },
+
+  async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { id } = req.params;
+      await reportService.remove(id);
+      res.json(successResponse({}, 'Report deleted'));
+    } catch (error) {
+      next(error);
+    }
+  }
 };

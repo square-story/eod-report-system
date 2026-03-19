@@ -1,8 +1,24 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useCreateActivity } from '@/hooks/useActivities';
 import { detectLinkType } from 'shared';
 import type { LinkType } from 'shared';
+
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel, FieldGroup } from '@/components/ui/field';
+import { InputGroup, InputGroupInput, InputGroupAddon } from '@/components/ui/input-group';
+import { Spinner } from '@/components/ui/spinner';
+import {
+  PlayIcon,
+  HexagonIcon,
+  FileTextIcon,
+  MessageSquareIcon,
+  PaletteIcon,
+  LinkIcon as GenericLinkIcon,
+  XIcon,
+  PlusIcon
+} from 'lucide-react';
 
 interface Link {
   url: string;
@@ -16,13 +32,13 @@ interface Props {
   date: string;
 }
 
-const LINK_ICONS: Record<LinkType, string> = {
-  youtube: '▶',
-  github: '⬡',
-  docs: '📄',
-  slack: '💬',
-  figma: '🎨',
-  other: '🔗',
+const LINK_ICONS: Record<LinkType, React.ElementType> = {
+  youtube: PlayIcon,
+  github: HexagonIcon,
+  docs: FileTextIcon,
+  slack: MessageSquareIcon,
+  figma: PaletteIcon,
+  other: GenericLinkIcon,
 };
 
 export function ActivityInput({ userId, teamId, date }: Props) {
@@ -61,91 +77,86 @@ export function ActivityInput({ userId, teamId, date }: Props) {
   }
 
   return (
-    <div className="space-y-3">
-      <textarea
-        className="w-full border border-gray-200 rounded-lg p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-        rows={3}
-        placeholder="What did you work on today?"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-      />
+    <FieldGroup className="space-y-4">
+      <Field>
+        <FieldLabel className="sr-only">What did you work on today?</FieldLabel>
+        <Textarea
+          placeholder="What did you work on today?"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          className="resize-none min-h-[100px]"
+          disabled={isPending}
+        />
+      </Field>
 
-      <AnimatePresence>
-        {links.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {links.map((link, i) => (
-              <motion.div
+      {links.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {links.map((link, i) => {
+            const Icon = LINK_ICONS[link.type];
+            return (
+              <Badge
                 key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.05, ease: [0.23, 1, 0.32, 1] }}
-                className="flex items-center gap-1.5 bg-gray-100 rounded-full px-3 py-1 text-xs"
+                variant="secondary"
+                className="gap-1 animate-in zoom-in-95 duration-200"
               >
-                <span>{LINK_ICONS[link.type]}</span>
+                <Icon className="size-3" />
                 <span className="max-w-[120px] truncate">{link.label}</span>
                 <button
+                  type="button"
                   onClick={() => handleRemoveLink(i)}
-                  className="text-gray-400 hover:text-gray-600 ml-1"
+                  className="ml-1 text-muted-foreground hover:text-foreground active:scale-95 transition-transform"
                 >
-                  ×
+                  <XIcon className="size-3" />
                 </button>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </AnimatePresence>
+              </Badge>
+            );
+          })}
+        </div>
+      )}
 
-      <AnimatePresence>
-        {showLinkInput && (
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-            className="flex gap-2"
-          >
-            <input
-              className="flex-1 border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="URL"
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
-              onBlur={() => {
-                if (linkUrl) detectLinkType(linkUrl);
-              }}
-            />
-            <input
-              className="w-32 border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Label (optional)"
-              value={linkLabel}
-              onChange={(e) => setLinkLabel(e.target.value)}
-            />
-            <button
-              onClick={handleAddLink}
-              className="px-3 py-1.5 bg-gray-100 rounded text-sm hover:bg-gray-200 transition-colors"
-            >
+      {showLinkInput && (
+        <InputGroup className="animate-in slide-in-from-top-1 duration-200">
+          <InputGroupInput
+            placeholder="URL"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            onBlur={() => {
+              if (linkUrl) detectLinkType(linkUrl);
+            }}
+          />
+          <InputGroupInput
+            placeholder="Label (optional)"
+            value={linkLabel}
+            onChange={(e) => setLinkLabel(e.target.value)}
+            className="w-32"
+          />
+          <InputGroupAddon>
+            <Button type="button" variant="secondary" className='h-5' onClick={handleAddLink}>
               Add
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </Button>
+          </InputGroupAddon>
+        </InputGroup>
+      )}
 
       <div className="flex items-center justify-between">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => setShowLinkInput((v) => !v)}
-          className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
         >
-          + Add link
-        </button>
-        <button
+          <PlusIcon data-icon="inline-start" /> Add link
+        </Button>
+        <Button
+          type="button"
           onClick={handleSubmit}
           disabled={!content.trim() || isPending}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 hover:bg-blue-700 active:scale-[0.97] transition-transform"
-          style={{ transition: 'transform 0.1s, opacity 0.1s' }}
+          className="transition-transform active:scale-[0.97] ease-out duration-150"
         >
+          {isPending && <Spinner data-icon="inline-start" />}
           {isPending ? 'Saving…' : 'Log Activity'}
-        </button>
+        </Button>
       </div>
-    </div>
+    </FieldGroup>
   );
 }
