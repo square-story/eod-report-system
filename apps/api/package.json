@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
+    "start": "node dist/server.js",
     "tsc": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -31,6 +32,7 @@
     "@types/express": "^4.17.21",
     "@types/node": "^20.0.0",
     "@types/node-cron": "^3.0.0",
+    "tsc-alias": "^1.8.16",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
     "vitest": "^1.0.0"
